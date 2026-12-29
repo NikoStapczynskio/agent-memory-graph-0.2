@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1018">
+    <meta name="description" content="A local-first memory graph for multi-agent teams.">
+    <link rel="icon" href="data:,">
+    <title>Mnemo — Agent Memory Graph</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Mnemo home"><span class="brand-mark">m</span><span>mnemo<span class="brand-dot">.</span></span></a>
+        <div class="workspace"><span class="workspace-icon">✳</span><span><small>WORKSPACE</small><strong>Orbit Research</strong></span><span class="chevron">⌄</span></div>
+        <div class="sidebar-label">MEMORY SYSTEM</div>
+        <nav aria-label="Main navigation">
+          <a class="nav-item active" href="#graph"><span class="nav-icon">◉</span> Memory graph <kbd>G</kbd></a>
+          <a class="nav-item" href="#memories"><span class="nav-icon">▤</span> All memories <span class="nav-count" id="nav-count">0</span></a>
+          <a class="nav-item" href="#insights"><span class="nav-icon">⌁</span> Insights</a>
+        </nav>
+        <div class="sidebar-label agents-label">ACTIVE AGENTS <button class="icon-button" id="clear-agent-filter" title="Clear agent filter" aria-label="Clear agent filter">＋</button></div>
+        <div class="agent-list" id="agent-list"></div>
+        <div class="sidebar-spacer"></div>
+        <div class="storage-card"><span class="storage-dot"></span><div><strong>Local workspace</strong><small>Your memories stay in this browser</small></div><span class="lock-icon">⌑</span></div>
+        <div class="sidebar-foot"><span class="avatar">A</span><span><strong>Alex Morgan</strong><small>Personal workspace</small></span><span class="chevron">···</span></div>
+      </aside>
+
+      <main class="main" id="graph">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Orbit Research</span><span class="crumb-sep">/</span><strong>Memory graph</strong></div>
+          <div class="top-actions"><span class="sync-status"><span class="status-dot"></span> All changes saved</span><button class="button button-quiet" id="export-button">↥ <span>Export</span></button><button class="button button-primary" id="add-button"><span>＋</span> Add memory</button></div>
+        </header>
+
+        <section class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> SHARED INTELLIGENCE</div><h1>Memory graph<span class="heading-period">.</span></h1><p class="subtitle">A living map of what your agents know, learn, and connect.</p></div>
+          <div class="heading-meta"><span class="live-indicator"><span></span> LIVE GRAPH</span><span class="updated-label">UPDATED JUST NOW</span></div>
+        </section>
+
+        <section class="metrics" aria-label="Memory graph metrics">
+          <article class="metric-card"><div class="metric-top"><span>TOTAL MEMORIES</span><span class="metric-icon">▤</span></div><strong id="metric-total">—</strong><div class="metric-caption"><span class="metric-up">↗ <span id="new-count">0</span> new</span> this week</div></article>
+          <article class="metric-card"><div class="metric-top"><span>CONNECTED CLUSTERS</span><span class="metric-icon purple">⌘</span></div><strong id="metric-clusters">—</strong><div class="metric-caption">Topics linked across agents</div></article>
+          <article class="metric-card"><div class="metric-top"><span>CONFLICTS DETECTED</span><span class="metric-icon amber">⇄</span></div><strong id="metric-conflicts">—</strong><div class="metric-caption"><span class="conflict-caption">Needs a closer look</span></div></article>
+          <article class="metric-card"><div class="metric-top"><span>CONTEXT SAVED</span><span class="metric-icon green">⌁</span></div><strong id="metric-saved">—</strong><div class="metric-caption">Through deduplication</div></article>
+        </section>
+
+        <section class="graph-panel">
+          <div class="panel-heading">
+            <div><h2>Knowledge map</h2><p>Explore how memories connect across your agents</p></div>
+            <div class="graph-controls"><label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search memories..." autocomplete="off"><kbd>⌘ K</kbd></label><button class="button button-outline" id="compact-button">✧ <span>Optimize graph</span></button><button class="button button-icon" id="reset-view" aria-label="Reset graph view" title="Reset graph view">↻</button></div>
+          </div>
+          <div class="graph-wrap">
+            <svg id="graph-svg" role="img" aria-label="Interactive memory relationship graph"></svg>
+            <div class="graph-legend"><span><i class="legend-dot dot-product"></i> Product</span><span><i class="legend-dot dot-research"></i> Research</span><span><i class="legend-dot dot-engineering"></i> Engineering</span><span class="legend-line"></span> Related memory</div>
+            <div class="graph-hint">DRAG TO EXPLORE <span>·</span> CLICK A NODE TO INSPECT</div>
+          </div>
+          <div class="graph-footer"><span><span class="footer-live"></span> Graph updates as agents share knowledge</span><span id="visible-count">—</span></div>
+        </section>
+
+        <section class="bottom-grid">
+          <article class="recent-panel" id="memories">
+            <div class="section-title"><div><h2>Recently surfaced</h2><p>High-signal memories from your team</p></div><button class="text-button" id="show-all">View all <span>→</span></button></div>
+            <div id="memory-list" class="memory-list"></div>
+          </article>
+          <article class="insights-panel" id="insights">
+            <div class="section-title"><div><h2>Graph insights</h2><p>Patterns worth paying attention to</p></div><span class="sparkle">✳</span></div>
+            <div id="insights-list" class="insight-list"></div>
+          </article>
+        </section>
+        <footer class="page-footer"><span>MNEMO <span class="footer-sep">/</span> MEMORY INFRASTRUCTURE FOR AGENT TEAMS</span><span>LOCAL-FIRST BY DESIGN <span class="footer-lock">⌑</span></span></footer>
+      </main>
+    </div>
+
+    <dialog id="memory-dialog" class="memory-dialog">
+      <form id="memory-form">
+        <div class="dialog-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> ADD TO THE GRAPH</div><h2>Capture a memory</h2></div><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+        <label>Memory title<input name="title" required maxlength="120" placeholder="A concise, useful takeaway"></label>
+        <label>What should the team remember?<textarea name="content" required rows="4" maxlength="1000" placeholder="Add context that will help future agents..."></textarea></label>
+        <div class="form-row"><label>Topic<input name="topic" required maxlength="50" placeholder="e.g. onboarding"></label><label>Agent<select name="agent"><option>Product</option><option>Research</option><option>Engineering</option></select></label></div>
+        <label>Stance <span class="optional">(optional · helps spot contradictions)</span><input name="stance" maxlength="80" placeholder="e.g. prioritize self-serve onboarding"></label>
+        <div class="dialog-actions"><button class="button button-quiet close-dialog" type="button">Cancel</button><button class="button button-primary" type="submit">Save memory <span>→</span></button></div>
+      </form>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
