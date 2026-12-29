@@ -1,28 +1,37 @@
-# Mnemo 0.2 — Agent Memory Graph
+# Mnemo 0.2：帮 AI 助手记住重要事情
 
-Mnemo is a local-first prototype for organizing long-running, multi-agent work as a graph instead of a pile of summaries. It keeps facts, decisions, uncertainty, provenance, and relationships visible so a later agent can recover useful context without treating every note as equally current or equally trustworthy.
+## 这是做什么的？
 
-## Run it
+多个 AI 助手一起做事时，会留下很多笔记。时间久了，重要信息容易忘，重复内容也会变多。
 
-Requires Python 3 and Node.js 20 or newer. No third-party runtime packages are needed.
+Mnemo 把笔记画成一张“关系图”：每条笔记是一个点，相关的笔记用线连起来。它还能显示是谁记的、什么时候记的，并提醒你哪些笔记说法不一样。
+
+## 有什么用？
+
+下次做相似任务时，可以更快找到以前记下的内容，少重复做事，也更容易发现不同的意见。
+
+## 现在能做什么？
+
+- 添加和搜索笔记。
+- 点击笔记查看完整内容和相关笔记。
+- 找出重复笔记，并提示说法不同的笔记。
+- 把笔记保存到文件，或从文件导入。
+
+## 现在还不能做什么？
+
+这是一个早期小项目。笔记保存在当前浏览器里，还不能自动连接多个 AI 助手，也不能在不同电脑间同步。搜索用的是简单的文字匹配。
+
+## 怎么运行？
+
+需要 Python 3 和 Node.js。打开终端，在项目文件夹里运行：
 
 ```sh
 npm test
 npm start
 ```
 
-Open [http://localhost:4173](http://localhost:4173). The sample workspace is stored in browser `localStorage`; use **Export** to download a JSON backup.
+然后打开 <http://localhost:4173>。
 
-## What the prototype demonstrates
+## 以后想做什么？
 
-- An interactive memory graph with agent filters, draggable nodes, and inspectable linked context.
-- Search and retrieval ranked by lexical relevance, confidence, and recency.
-- Conservative duplicate compaction: only same-topic, same-stance memories are candidates; provenance is retained and conflicting positions are never merged.
-- Explicit stance-based conflict surfacing so contradictory context remains inspectable.
-- Browser-local persistence, memory capture, and validated JSON import/export.
-
-This is a front-end prototype, not a shared multi-user memory service. Agents do not yet write to it over an API, and retrieval currently uses lexical matching rather than embeddings.
-
-## Version 0.2
-
-Click a graph node or memory row to inspect the full note, confidence, stance, source agents, tags, and connected memories. Import a JSON backup to replace the current browser graph; the app validates the file and asks before replacing existing notes.
+以后可以让 AI 帮忙整理笔记、找到意思相近的内容，再测试它能不能更准确地找回重要信息。
