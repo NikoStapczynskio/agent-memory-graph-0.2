@@ -1,4 +1,4 @@
-import { compactMemories, countClusters, findConflicts, retrieveMemories } from "./memory-engine.js";
+import { compactMemories, countClusters, findConflicts, retrieveMemories, validateMemoryGraph } from "./memory-engine.js";
 
 const STORAGE_KEY = "mnemo-agent-memory-graph-v1";
 const agents = [
@@ -47,7 +47,7 @@ const nodePositions = new Map();
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (Array.isArray(saved?.memories) && Array.isArray(saved?.links)) return saved;
+    if (saved) return validateMemoryGraph(saved);
   } catch (error) {
     console.warn("Could not load saved memories; using the sample graph.", error);
   }
@@ -123,7 +123,6 @@ function renderGraph() {
       nodePositions.set(memory.id, { x: width / 2 + Math.cos(angle) * radius * spread, y: height / 2 + Math.sin(angle) * radius * spread });
     }
   });
-  const visibleIds = new Set(memories.map((memory) => memory.id));
   const links = relatedLinks(memories);
   const edgeMarkup = links.map((link) => {
     const a = nodePositions.get(link.source);
@@ -178,10 +177,44 @@ function startDrag(event, id) {
 }
 
 function selectMemory(id) {
-  selectedId = selectedId === id ? null : id;
-  const memory = state.memories.find((item) => item.id === selectedId);
+  selectedId = id;
+  const memory = state.memories.find((item) => item.id === id);
   renderGraph();
-  if (memory) showToast(`${memory.title} · ${memory.agent} · ${Math.round(memory.confidence * 100)}% confidence`);
+  if (!memory) return;
+  renderMemoryDetails(memory);
+  document.querySelector("#details-dialog").showModal();
+}
+
+function renderMemoryDetails(memory) {
+  const meta = agentMeta(memory.agent);
+  const updatedAt = new Date(memory.updatedAt);
+  document.querySelector("#detail-title").textContent = memory.title;
+  document.querySelector("#detail-content").textContent = memory.content;
+  document.querySelector("#detail-topic").textContent = memory.topic;
+  document.querySelector("#detail-agent").textContent = memory.agent;
+  document.querySelector("#detail-confidence").textContent = `${Math.round((memory.confidence ?? 0) * 100)}%`;
+  document.querySelector("#detail-updated").textContent = Number.isNaN(updatedAt.getTime()) ? "Unknown" : updatedAt.toLocaleString();
+  document.querySelector("#detail-stance").textContent = memory.stance || "No stance recorded";
+  document.querySelector("#detail-sources").textContent = (memory.sources?.length ? memory.sources : [memory.agent]).join(", ");
+  document.querySelector("#detail-agent").style.color = meta.color;
+  document.querySelector("#detail-tags").innerHTML = (memory.tags ?? []).length
+    ? memory.tags.map((tag) => `<span class="detail-tag">${escapeHtml(tag)}</span>`).join("")
+    : '<span class="detail-empty">No tags</span>';
+
+  const related = state.links
+    .filter((link) => link.source === memory.id || link.target === memory.id)
+    .map((link) => {
+      const id = link.source === memory.id ? link.target : link.source;
+      return { memory: state.memories.find((item) => item.id === id), relation: link.relation };
+    })
+    .filter((item) => item.memory);
+  document.querySelector("#detail-relations").innerHTML = related.length
+    ? related.map(({ memory: item, relation }) => `<button class="related-memory" data-related-id="${escapeHtml(item.id)}"><span>${escapeHtml(item.title)}</span><small>${escapeHtml(relation)}</small></button>`).join("")
+    : '<span class="detail-empty">No linked memories yet</span>';
+  document.querySelectorAll(".related-memory").forEach((button) => button.addEventListener("click", () => {
+    document.querySelector("#details-dialog").close();
+    selectMemory(button.dataset.relatedId);
+  }));
 }
 
 function renderMemoryList() {
@@ -249,7 +282,7 @@ document.querySelector("#compact-button").addEventListener("click", () => {
   showToast(`Merged ${result.removedIds.length} duplicate ${result.removedIds.length === 1 ? "memory" : "memories"}; source history preserved.`);
 });
 document.querySelector("#add-button").addEventListener("click", () => document.querySelector("#memory-dialog").showModal());
-document.querySelectorAll(".close-dialog").forEach((button) => button.addEventListener("click", () => document.querySelector("#memory-dialog").close()));
+document.querySelectorAll(".close-dialog").forEach((button) => button.addEventListener("click", () => button.closest("dialog").close()));
 document.querySelector("#memory-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = new FormData(event.currentTarget);
@@ -286,6 +319,29 @@ document.querySelector("#export-button").addEventListener("click", () => {
   anchor.click();
   URL.revokeObjectURL(url);
   showToast("Memory graph exported as JSON.");
+});
+document.querySelector("#import-button").addEventListener("click", () => document.querySelector("#import-input").click());
+document.querySelector("#import-input").addEventListener("change", async (event) => {
+  const [file] = event.target.files ?? [];
+  event.target.value = "";
+  if (!file) return;
+
+  let imported;
+  try {
+    imported = validateMemoryGraph(JSON.parse(await file.text()));
+  } catch (error) {
+    showToast(`Could not import graph: ${error.message}`);
+    console.error("Could not import the memory graph.", error);
+    return;
+  }
+
+  if (!window.confirm(`Replace the current ${state.memories.length} memories with ${imported.memories.length} imported memories?`)) return;
+  state = imported;
+  selectedId = null;
+  nodePositions.clear();
+  saveState();
+  render();
+  showToast(`Imported ${state.memories.length} memories.`);
 });
 document.querySelector("#reset-view").addEventListener("click", () => {
   nodePositions.clear();

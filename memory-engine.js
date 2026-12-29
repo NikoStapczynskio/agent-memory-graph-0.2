@@ -21,6 +21,41 @@ function memoryText(memory) {
   return `${memory.title} ${memory.content} ${memory.topic} ${(memory.tags ?? []).join(" ")}`;
 }
 
+export function validateMemoryGraph(data) {
+  if (!data || typeof data !== "object" || !Array.isArray(data.memories) || !Array.isArray(data.links)) {
+    throw new TypeError("The file must contain memories and links arrays.");
+  }
+
+  const ids = new Set();
+  for (const memory of data.memories) {
+    if (!memory || typeof memory !== "object") throw new TypeError("Every memory must be an object.");
+    for (const field of ["id", "title", "content", "topic", "agent", "updatedAt"]) {
+      if (typeof memory[field] !== "string" || !memory[field].trim()) {
+        throw new TypeError(`Every memory needs a non-empty ${field}.`);
+      }
+    }
+    if (ids.has(memory.id)) throw new TypeError(`Duplicate memory id: ${memory.id}`);
+    ids.add(memory.id);
+    if (!Number.isFinite(Date.parse(memory.updatedAt))) throw new TypeError(`Invalid updatedAt date for memory ${memory.id}.`);
+    if (memory.confidence !== undefined && (!Number.isFinite(memory.confidence) || memory.confidence < 0 || memory.confidence > 1)) {
+      throw new TypeError(`Confidence for memory ${memory.id} must be between 0 and 1.`);
+    }
+    for (const field of ["tags", "sources", "mergedIds"]) {
+      if (memory[field] !== undefined && (!Array.isArray(memory[field]) || memory[field].some((value) => typeof value !== "string"))) {
+        throw new TypeError(`${field} for memory ${memory.id} must be a list of strings.`);
+      }
+    }
+  }
+
+  for (const link of data.links) {
+    if (!link || typeof link !== "object" || !ids.has(link.source) || !ids.has(link.target) || typeof link.relation !== "string") {
+      throw new TypeError("Every link must refer to existing memories and include a relationship.");
+    }
+  }
+
+  return structuredClone({ memories: data.memories, links: data.links });
+}
+
 export function findConflicts(memories) {
   const groups = new Map();
   for (const memory of memories) {

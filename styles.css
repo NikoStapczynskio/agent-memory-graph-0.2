@@ -172,6 +172,23 @@ kbd { flex: 0 0 auto; padding: 2px 4px; border: 1px solid #2d3744; border-radius
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; padding-top: 14px; border-top: 1px solid #25303c; }
 .toast { position: fixed; z-index: 5; right: 24px; bottom: 24px; max-width: min(400px, calc(100vw - 48px)); padding: 12px 15px; transform: translateY(12px); border: 1px solid #384553; border-radius: 7px; background: #19232f; color: #e5edf4; box-shadow: 0 8px 28px #0006; opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; font-size: 11px; }
 .toast.visible { transform: translateY(0); opacity: 1; }
+.detail-dialog { max-height: min(720px, calc(100vh - 32px)); overflow-y: auto; }
+.detail-dialog .dialog-heading { align-items: flex-start; margin-bottom: 14px; }
+.detail-dialog .dialog-heading h2 { max-width: 410px; margin-top: 6px; font-size: 20px; line-height: 1.35; }
+.detail-content { padding: 13px 14px; border: 1px solid #263240; border-radius: 6px; background: #0e151e; color: #c0cad6; font-size: 11px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 12px; overflow: hidden; border: 1px solid #25313e; border-radius: 6px; background: #25313e; }
+.detail-grid > div { display: grid; gap: 6px; min-width: 0; padding: 10px; background: #111923; }
+.detail-grid small, .detail-block > small { color: #788699; font: 8px "DM Mono", monospace; letter-spacing: .7px; }
+.detail-grid strong { overflow-wrap: anywhere; color: #d4dce6; font-size: 10px; font-weight: 500; }
+.detail-block { display: grid; gap: 7px; margin-top: 14px; }
+.detail-block p { color: #c4ceda; font-size: 10px; line-height: 1.5; }
+.detail-tags, .related-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-tag { padding: 4px 7px; border: 1px solid #333449; border-radius: 4px; background: #1b1b2b; color: #b8adff; font-size: 9px; }
+.detail-empty { color: #748296; font-size: 9px; }
+.related-memory { display: grid; gap: 4px; max-width: 100%; padding: 7px 9px; border: 1px solid #2b3744; border-radius: 5px; background: #141d28; text-align: left; cursor: pointer; }
+.related-memory:hover { border-color: #6b9b8a; background: #192720; }
+.related-memory span { overflow: hidden; color: #cdd6e1; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.related-memory small { color: #87c4a9; font: 8px "DM Mono", monospace; }
 
 @media (min-width: 1500px) {
   .main { padding-right: 55px; padding-left: 55px; }
@@ -226,4 +243,6 @@ kbd { flex: 0 0 auto; padding: 2px 4px; border: 1px solid #2d3744; border-radius
   .graph-legend { flex-wrap: wrap; max-width: 210px; }
   .graph-hint { max-width: 90px; text-align: right; line-height: 1.6; }
   .page-footer { font-size: 7px; }
+  .detail-dialog { padding: 17px; }
+  .detail-dialog .dialog-heading h2 { font-size: 17px; }
 }

@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0b1018">
     <meta name="description" content="A local-first memory graph for multi-agent teams.">
     <link rel="icon" href="data:,">
-    <title>Mnemo — Agent Memory Graph</title>
+    <title>Mnemo 0.2 — Agent Memory Graph</title>
     <link rel="stylesheet" href="./styles.css">
   </head>
   <body>
@@ -30,7 +30,7 @@
       <main class="main" id="graph">
         <header class="topbar">
           <div class="breadcrumbs"><span>Orbit Research</span><span class="crumb-sep">/</span><strong>Memory graph</strong></div>
-          <div class="top-actions"><span class="sync-status"><span class="status-dot"></span> All changes saved</span><button class="button button-quiet" id="export-button">↥ <span>Export</span></button><button class="button button-primary" id="add-button"><span>＋</span> Add memory</button></div>
+          <div class="top-actions"><span class="sync-status"><span class="status-dot"></span> All changes saved</span><button class="button button-quiet" id="import-button">↧ <span>Import</span></button><button class="button button-quiet" id="export-button">↥ <span>Export</span></button><button class="button button-primary" id="add-button"><span>＋</span> Add memory</button><input id="import-input" type="file" accept="application/json,.json" hidden></div>
         </header>
 
         <section class="page-heading">
@@ -81,6 +81,20 @@
         <label>Stance <span class="optional">(optional · helps spot contradictions)</span><input name="stance" maxlength="80" placeholder="e.g. prioritize self-serve onboarding"></label>
         <div class="dialog-actions"><button class="button button-quiet close-dialog" type="button">Cancel</button><button class="button button-primary" type="submit">Save memory <span>→</span></button></div>
       </form>
+    </dialog>
+    <dialog id="details-dialog" class="memory-dialog detail-dialog">
+      <div class="dialog-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> MEMORY DETAILS</div><h2 id="detail-title"></h2></div><button class="icon-button close-dialog" type="button" aria-label="Close">×</button></div>
+      <p id="detail-content" class="detail-content"></p>
+      <div class="detail-grid">
+        <div><small>TOPIC</small><strong id="detail-topic"></strong></div>
+        <div><small>AGENT</small><strong id="detail-agent"></strong></div>
+        <div><small>CONFIDENCE</small><strong id="detail-confidence"></strong></div>
+        <div><small>UPDATED</small><strong id="detail-updated"></strong></div>
+      </div>
+      <div class="detail-block"><small>POSITION / STANCE</small><p id="detail-stance"></p></div>
+      <div class="detail-block"><small>SOURCE AGENTS</small><p id="detail-sources"></p></div>
+      <div class="detail-block"><small>TAGS</small><div id="detail-tags" class="detail-tags"></div></div>
+      <div class="detail-block"><small>RELATED MEMORIES</small><div id="detail-relations" class="related-list"></div></div>
     </dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script type="module" src="./app.js"></script>

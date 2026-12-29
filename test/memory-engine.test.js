@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compactMemories, countClusters, findConflicts, retrieveMemories, tokenize } from "../memory-engine.js";
+import { compactMemories, countClusters, findConflicts, retrieveMemories, tokenize, validateMemoryGraph } from "../memory-engine.js";
 
 const memory = (id, overrides = {}) => ({
   id,
@@ -49,4 +49,10 @@ test("cluster counting ignores dangling links", () => {
     { source: "a", target: "b" },
     { source: "missing", target: "c" },
   ]), 2);
+});
+
+test("memory graph import accepts exported data and rejects broken links", () => {
+  const exported = { exportedAt: "2026-12-29T14:00:00.000Z", memories: [memory("a"), memory("b")], links: [{ source: "a", target: "b", relation: "related" }] };
+  assert.equal(validateMemoryGraph(exported).memories.length, 2);
+  assert.throws(() => validateMemoryGraph({ memories: [memory("a")], links: [{ source: "a", target: "missing", relation: "related" }] }), /existing memories/);
 });
